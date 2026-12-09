@@ -362,6 +362,10 @@ try {
     $owner = new Browser($base);
     $t->section('Owner listings');
     $t->redirect($owner->login('owner@dormfinder.test'), '/owner/dashboard.php', 'The demo owner can sign in');
+    $ownerListings = $owner->get('/owner/listings.php');
+    $t->check($ownerListings->has('placeholder="e.g., Sunroom Student Living"') && $ownerListings->has('All statuses'), 'Owner search provides a dormitory name example and a clear default status');
+    $pendingListings = $owner->get('/owner/listings.php?status=pending');
+    $t->check($pendingListings->has('Preview Campus Corner Cebu') && !$pendingListings->has('Preview Sunroom Student Living') && $pendingListings->has('Hidden') && !$pendingListings->has('owner-listing-visibility is-public'), 'Owner filters preserve review status and pending listings show as hidden');
     $addForm = $owner->get('/owner/add-listing.php');
     $t->check($addForm->has('placeholder="e.g., Keyed entrance and CCTV in common areas."') && $addForm->has('aria-describedby="security_info-hint"'), 'The add form has a security example and associated instructions');
     $t->status($owner->get('/owner/edit-listing.php?id=3'), 404, "An owner cannot open another owner's listing");

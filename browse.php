@@ -1,4 +1,5 @@
 <?php
+$guestSessionOptional = true;
 require __DIR__ . '/includes/bootstrap.php';
 $title = 'Explore dormitories'; $where = [public_condition()]; $params = []; $errors = [];
 if (get('q') !== '') { $where[] = '(d.name LIKE ? OR d.location LIKE ?)'; $params[] = '%' . get('q') . '%'; $params[] = '%' . get('q') . '%'; }

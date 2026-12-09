@@ -1,4 +1,5 @@
 <?php
+$guestSessionOptional = true;
 require __DIR__ . '/includes/bootstrap.php';
 $d = listing((int)get('id'));
 if (!$d || (!is_public($d) && !can_manage($d))) abort_page(404, 'This listing is not available.');

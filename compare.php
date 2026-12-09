@@ -1,4 +1,5 @@
 <?php
+$guestSessionOptional = true;
 require __DIR__ . '/includes/bootstrap.php';
 $ids = array_slice(array_unique(array_filter(array_map('intval', explode(',',get('ids'))))),0,3);
 $listings = $ids ? rows(listing_select() . ' WHERE ' . public_condition() . ' AND d.id IN (' . implode(',',array_fill(0,count($ids),'?')) . ')',$ids) : [];

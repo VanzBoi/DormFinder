@@ -1,4 +1,5 @@
 <?php
+$guestSessionOptional = true;
 require __DIR__ . '/includes/bootstrap.php';
 $img = one('SELECT i.*,d.status,d.is_active,d.deleted_at,d.owner_id FROM dormitory_images i JOIN dormitories d ON d.id=i.dormitory_id WHERE i.id=? AND d.deleted_at IS NULL', [(int)get('id')]);
 $d = $img ? array_replace($img, ['id' => $img['dormitory_id']]) : null;

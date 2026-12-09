@@ -1,4 +1,5 @@
 <?php
+$guestSessionOptional = true;
 require __DIR__ . '/includes/bootstrap.php';
 $title = 'Your next home, just a search away'; $overHero = true; $bodyClass = 'page-home';
 $featured = rows(listing_select() . ' WHERE ' . public_condition() . ' AND d.available_slots>0 ORDER BY d.id LIMIT 3');

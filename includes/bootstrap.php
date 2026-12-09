@@ -19,11 +19,14 @@ set_exception_handler(function (Throwable $error): void {
 });
 // Behind a trusted reverse proxy (Vercel, a load balancer) TLS ends at the proxy, so PHP only sees plain HTTP. Set TRUST_PROXY=1 there.
 define('IS_HTTPS', (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (db_setting('TRUST_PROXY', '0') === '1' && strtolower(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')[0]) === 'https'));
-ini_set('session.use_strict_mode', '1');
-if (db_setting('SESSION_DRIVER', 'file') === 'database') { require __DIR__ . '/session-db.php'; session_set_save_handler(new DatabaseSessionHandler(), true); }
-session_set_cookie_params(['httponly'=>true, 'samesite'=>'Lax', 'secure'=>IS_HTTPS, 'path'=>BASE_URL . '/']);
-session_start();
-$_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+// Public pages without guest POST forms can skip database sessions for visitors without a cookie.
+if (empty($guestSessionOptional) || isset($_COOKIE[session_name()]) || !in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
+    ini_set('session.use_strict_mode', '1');
+    if (db_setting('SESSION_DRIVER', 'file') === 'database') { require __DIR__ . '/session-db.php'; session_set_save_handler(new DatabaseSessionHandler(), true); }
+    session_set_cookie_params(['httponly'=>true, 'samesite'=>'Lax', 'secure'=>IS_HTTPS, 'path'=>BASE_URL . '/']);
+    session_start();
+    $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+}
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: same-origin');

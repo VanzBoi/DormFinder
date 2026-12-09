@@ -237,10 +237,11 @@ try {
     $t->check($home->has('Your Next Home,') && !preg_match('~<(?:script|style)\b[^>]*>[^<]|\sstyle=~i', $home->body), 'Home page has the new hero and no inline scripts or styles (CSP-safe)');
     $t->check(str_contains($home->header('content-security-policy'), "default-src 'self'"), 'Content-Security-Policy header is sent');
     $t->check($home->header('x-frame-options') === 'SAMEORIGIN', 'X-Frame-Options header is sent');
-    $cookie = implode("\n", $home->headers['set-cookie'] ?? []);
-    $t->check(stripos($cookie, 'HttpOnly') !== false && stripos($cookie, 'SameSite=Lax') !== false, 'Session cookie is HttpOnly and SameSite=Lax');
+    $t->check(empty($home->headers['set-cookie']), 'The home page does not start a session for a guest');
 
-    $t->check($guest->get('/browse.php')->has('<strong>8 places</strong>'), 'Browse shows only the 8 approved, active listings');
+    $browse = $guest->get('/browse.php');
+    $t->check($browse->has('<strong>8 places</strong>'), 'Browse shows only the 8 approved, active listings');
+    $t->check(empty($browse->headers['set-cookie']), 'Browsing does not start a session for a guest');
     $t->check($guest->get('/browse.php?max_rent=3000')->has('<strong>2 places</strong>'), 'Budget filter narrows results');
     $t->check($guest->get('/browse.php?q=Juniper')->has('<strong>1 place</strong>'), 'Name search finds a single listing (and says "place")');
     $t->check($guest->get('/browse.php?min_rent=0.00')->has('<strong>8 places</strong>'), 'A minimum rent of 0.00 is accepted');
@@ -260,6 +261,7 @@ try {
     $privateImage = (int)val('SELECT id FROM dormitory_images WHERE dormitory_id=2 AND is_public=0');
     $image = $guest->get("/image.php?id=$publicImage");
     $t->check($image->status === 200 && $image->header('content-type') === 'image/jpeg', 'The free preview photo is served as a JPEG');
+    $t->check(empty($image->headers['set-cookie']), 'Loading a preview photo does not start a session for a guest');
     $t->status($guest->get("/image.php?id=$privateImage"), 404, 'Extra photos are withheld before unlocking');
 
     $t->section('Private files are not web-accessible');
@@ -269,6 +271,8 @@ try {
 
     // --- Accounts --------------------------------------------------------------------------
     $t->section('Sign-in and registration');
+    $cookie = implode("\n", $guest->get('/auth/login.php')->headers['set-cookie'] ?? []);
+    $t->check(stripos($cookie, 'HttpOnly') !== false && stripos($cookie, 'SameSite=Lax') !== false, 'The login session cookie is HttpOnly and SameSite=Lax');
     $t->check($guest->login('student@dormfinder.test', 'wrong-password-1')->has('The email or password is incorrect'), 'A wrong password is rejected');
     $t->status($guest->post('/auth/login.php', ['email' => 'student@dormfinder.test', 'password' => DEMO_PASSWORD]), 419, 'A login without a CSRF token is rejected');
 

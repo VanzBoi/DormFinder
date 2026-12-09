@@ -142,6 +142,11 @@
     if (button.classList.contains('fav-btn') && !reduce) button.animate([{transform:'scale(1)'},{transform:'scale(1.2)'},{transform:'scale(1)'}], {duration: 280});
     if (button.name || !button.classList.contains('btn')) return;
     button.classList.add('is-loading');
+    const label = $('[data-submit-label]', button);
+    if (label && button.dataset.loadingLabel) {
+      label.dataset.submitLabel = label.textContent;
+      label.textContent = button.dataset.loadingLabel;
+    }
     const spinner = document.createElement('span'); spinner.className = 'spinner'; spinner.setAttribute('aria-hidden', 'true');
     button.prepend(spinner);
     setTimeout(() => { button.disabled = true; }, 0);
@@ -150,7 +155,13 @@
   addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
     $$('form[aria-busy]').forEach((form) => form.removeAttribute('aria-busy'));
-    $$('.btn.is-loading').forEach((button) => { button.disabled = false; button.classList.remove('is-loading'); $('.spinner', button)?.remove(); });
+    $$('.btn.is-loading').forEach((button) => {
+      button.disabled = false;
+      button.classList.remove('is-loading');
+      $('.spinner', button)?.remove();
+      const label = $('[data-submit-label]', button);
+      if (label?.dataset.submitLabel) label.textContent = label.dataset.submitLabel;
+    });
   });
 
   // ---- Password visibility toggle (button ships hidden; only shown when this script runs) ----

@@ -359,11 +359,15 @@ try {
     $owner = new Browser($base);
     $t->section('Owner listings');
     $t->redirect($owner->login('owner@dormfinder.test'), '/owner/dashboard.php', 'The demo owner can sign in');
+    $addForm = $owner->get('/owner/add-listing.php');
+    $t->check($addForm->has('placeholder="e.g., Keyed entrance and CCTV in common areas."') && $addForm->has('aria-describedby="security_info-hint"'), 'The add form has a security example and associated instructions');
     $t->status($owner->get('/owner/edit-listing.php?id=3'), 404, "An owner cannot open another owner's listing");
     $t->status($owner->post('/owner/edit-listing.php?id=3', ['csrf' => Browser::csrf($owner->get('/owner/listings.php'))] + listing_fields(3)), 404, "An owner cannot save another owner's listing");
     $t->status($owner->get('/unlock.php?id=2'), 403, 'Owners cannot buy unlocks');
     $fields = listing_fields(1);
-    $t->check($owner->submit('/owner/edit-listing.php?id=1', ['available_slots' => '9'] + $fields)->has('Available slots cannot exceed capacity.'), 'Slots above capacity are rejected');
+    $invalid = $owner->submit('/owner/edit-listing.php?id=1', ['available_slots' => '9', 'amenities' => []] + $fields);
+    $t->check($invalid->has('Available slots cannot exceed capacity.') && $invalid->has('aria-describedby="available_slots-error" aria-invalid="true"'), 'Slots above capacity are rejected beside the affected field');
+    $t->check($invalid->has('Choose at least one valid amenity.') && $invalid->has('aria-describedby="amenities-hint amenities-error"'), 'A missing amenity is reported beside its checkbox group');
     $t->check($owner->submit('/owner/edit-listing.php?id=1', ['map_url' => 'javascript:alert(1)'] + $fields)->has('Map link must be a valid HTTPS URL'), 'Non-HTTPS map links are rejected');
     $t->redirect($owner->submit('/owner/edit-listing.php?id=1', ['available_slots' => '1'] + $fields), '/owner/listings.php', 'An owner can edit their listing');
     $t->check(row('SELECT status,available_slots FROM dormitories WHERE id=1') === ['status' => 'pending', 'available_slots' => 1], 'Edits are saved and sent back for review');

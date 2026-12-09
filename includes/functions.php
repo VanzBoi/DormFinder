@@ -62,16 +62,36 @@ function paginate(int $total, int $per = 9): void {
     }
     echo '</nav>';
 }
-function field(string $label, string $name, mixed $value = '', string $type = 'text', string $extra = ''): void {
-    echo '<div class="form-field"><label for="' . e($name) . '">' . e($label) . '</label><input class="form-control" id="' . e($name) . '" name="' . e($name) . '" type="' . e($type) . '" value="' . e($value) . '" ' . $extra . '></div>';
+/** @return array{string, string} Control attributes and their associated feedback. */
+function field_feedback(string $name, string $hint = '', string $error = ''): array {
+    $ids = [];
+    $feedback = '';
+    if ($hint !== '') {
+        $ids[] = $name . '-hint';
+        $feedback .= '<p class="field-hint" id="' . e($name) . '-hint">' . e($hint) . '</p>';
+    }
+    if ($error !== '') {
+        $ids[] = $name . '-error';
+        $feedback .= '<p class="field-error" id="' . e($name) . '-error">' . e($error) . '</p>';
+    }
+    $attributes = $ids ? ' aria-describedby="' . e(implode(' ', $ids)) . '"' : '';
+    if ($error !== '') $attributes .= ' aria-invalid="true"';
+    return [$attributes, $feedback];
 }
-function select_field(string $label, string $name, array $options, mixed $value = '', bool $required = false, string $empty = 'All options'): void {
-    echo '<div class="form-field"><label for="' . e($name) . '">' . e($label) . '</label><select class="form-select" name="' . e($name) . '" id="' . e($name) . '" ' . ($required ? 'required' : '') . '><option value="">' . e($empty) . '</option>';
+function field(string $label, string $name, mixed $value = '', string $type = 'text', string $extra = '', string $error = ''): void {
+    [$attributes, $feedback] = field_feedback($name, error: $error);
+    echo '<div class="form-field"><label for="' . e($name) . '">' . e($label) . '</label><input class="form-control" id="' . e($name) . '" name="' . e($name) . '" type="' . e($type) . '" value="' . e($value) . '"' . $attributes . ' ' . $extra . '>' . $feedback . '</div>';
+}
+function select_field(string $label, string $name, array $options, mixed $value = '', bool $required = false, string $empty = 'All options', string $error = ''): void {
+    [$attributes, $feedback] = field_feedback($name, error: $error);
+    echo '<div class="form-field"><label for="' . e($name) . '">' . e($label) . '</label><select class="form-select" name="' . e($name) . '" id="' . e($name) . '"' . ($required ? ' required' : '') . $attributes . '><option value="">' . e($empty) . '</option>';
     foreach ($options as $o) echo '<option value="' . e($o['id']) . '"' . ((string)$value === (string)$o['id'] ? ' selected' : '') . '>' . e($o['name']) . '</option>';
-    echo '</select></div>';
+    echo '</select>' . $feedback . '</div>';
 }
-function textarea_field(string $label, string $name, mixed $value, bool $required = true): void {
-    echo '<div class="form-field"><label for="' . e($name) . '">' . e($label) . '</label><textarea class="form-control" rows="4" maxlength="5000" id="' . e($name) . '" name="' . e($name) . '" ' . ($required ? 'required' : '') . '>' . e($value) . '</textarea></div>';
+function textarea_field(string $label, string $name, mixed $value, bool $required = true, string $placeholder = '', string $hint = '', string $error = ''): void {
+    [$attributes, $feedback] = field_feedback($name, $hint, $error);
+    $example = $placeholder === '' ? '' : ' placeholder="' . e($placeholder) . '"';
+    echo '<div class="form-field"><label for="' . e($name) . '">' . e($label) . '</label><textarea class="form-control" rows="3" maxlength="5000" id="' . e($name) . '" name="' . e($name) . '"' . ($required ? ' required' : '') . $example . $attributes . '>' . e($value) . '</textarea>' . $feedback . '</div>';
 }
 function errors_box(array $errors): void { if ($errors) { echo '<div class="alert alert-danger" role="alert"><ul class="mb-0">'; foreach ($errors as $error) echo '<li>' . e($error) . '</li>'; echo '</ul></div>'; } }
 function listing_cards(array $listings): void {

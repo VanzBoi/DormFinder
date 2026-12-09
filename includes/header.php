@@ -2,8 +2,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Discover your next student home in Cebu City. DormFinder academic prototype with fictional listings."><meta name="theme-color" content="#0B2545"><title><?= e($title ?? 'Find your place') ?> · DormFinder</title><link rel="icon" href="<?= url('assets/images/favicon.svg') ?>" type="image/svg+xml">
 <link rel="preload" href="<?= url('assets/fonts/inter-latin.woff2') ?>" as="font" type="font/woff2" crossorigin><link rel="preload" href="<?= url('assets/fonts/plus-jakarta-sans-latin.woff2') ?>" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="<?= url('assets/fonts/fonts.css') ?>"><link rel="stylesheet" href="<?= url('assets/vendor/bootstrap.min.css') ?>"><link rel="stylesheet" href="<?= url('assets/vendor/bootstrap-icons.css') ?>"><link rel="stylesheet" href="<?= url('assets/css/style.css') ?>"><link rel="stylesheet" href="<?= url('assets/css/animations.css') ?>">
-<script defer src="<?= url('assets/js/motion.js') ?>"></script><script defer src="<?= url('assets/js/script.js') ?>"></script></head><body class="<?= e($bodyClass ?? '') ?>">
+<link rel="stylesheet" href="<?= url('assets/fonts/fonts.css') ?>"><link rel="stylesheet" href="<?= url('assets/vendor/bootstrap.min.css') ?>"><link rel="stylesheet" href="<?= url('assets/vendor/bootstrap-icons.css') ?>"><link rel="stylesheet" href="<?= e(asset_url('assets/css/style.css')) ?>"><link rel="stylesheet" href="<?= e(asset_url('assets/css/animations.css')) ?>">
+<script defer src="<?= e(asset_url('assets/js/motion.js')) ?>"></script><script defer src="<?= e(asset_url('assets/js/script.js')) ?>"></script></head><body class="<?= e($bodyClass ?? '') ?>">
 <a class="skip-link" href="#main">Skip to content</a>
 <?php if (empty($appShell)): ?><div class="scroll-sentinel" data-scroll-sentinel aria-hidden="true"></div><?php require __DIR__ . '/navbar.php'; ?>
 <main id="main">

@@ -233,6 +233,9 @@ try {
     $t->section('Public pages');
     $home = $guest->get('/');
     $t->status($home, 200, 'Home page loads');
+    $styleVersion = substr(hash_file('sha256', "$app/assets/css/style.css"), 0, 12);
+    $scriptVersion = substr(hash_file('sha256', "$app/assets/js/script.js"), 0, 12);
+    $t->check($home->has('/assets/css/style.css?v=' . $styleVersion) && $home->has('/assets/js/script.js?v=' . $scriptVersion), 'Changed CSS and JavaScript get new cache URLs');
     $t->check($home->has('name="min_rent"') && $home->has('name="max_rent"') && $home->has('name="university"') && $home->has('name="location"') && $home->has('action="/browse.php"'), 'Home search panel offers university, location and min/max budget and submits to browse');
     $t->check($home->has('Your Next Home,') && !preg_match('~<(?:script|style)\b[^>]*>[^<]|\sstyle=~i', $home->body), 'Home page has the new hero and no inline scripts or styles (CSP-safe)');
     $t->check(str_contains($home->header('content-security-policy'), "default-src 'self'"), 'Content-Security-Policy header is sent');

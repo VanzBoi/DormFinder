@@ -150,7 +150,7 @@ if (!empty($uploads)) $photoHint .= ' Choose your new photos again before submit
             <?= $amenityFeedback ?>
             <div class="listing-amenities">
                 <?php foreach (rows('SELECT * FROM amenities ORDER BY name') as $amenity): ?>
-                    <label class="check-label">
+                    <label class="check-label listing-check">
                         <input type="checkbox" name="amenities[]" value="<?= (int)$amenity['id'] ?>" <?= in_array($amenity['id'], $amenityIds) ? 'checked' : '' ?>>
                         <span><?= e($amenity['name']) ?></span>
                     </label>
@@ -179,7 +179,10 @@ if (!empty($uploads)) $photoHint .= ' Choose your new photos again before submit
     </section>
 
     <div class="listing-section listing-actions">
-        <label class="check-label"><input type="checkbox" name="is_active" value="1" <?= $data['is_active'] ? 'checked' : '' ?>> Make the listing public after approval</label>
+        <label class="check-label listing-check">
+            <input type="checkbox" name="is_active" value="1" <?= $data['is_active'] ? 'checked' : '' ?>>
+            <span>Make the listing public after approval</span>
+        </label>
         <button class="btn btn-primary" type="submit" data-loading-label="Submitting for review…"><span data-submit-label>Submit for review</span></button>
     </div>
 </form>

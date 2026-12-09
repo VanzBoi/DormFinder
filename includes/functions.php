@@ -2,6 +2,10 @@
 declare(strict_types=1);
 function e(mixed $value): string { return htmlspecialchars((string)($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function url(string $path = ''): string { return BASE_URL . '/' . ltrim($path, '/'); }
+function asset_url(string $path): string {
+    // A changed asset needs a new URL even when the browser still has the old file cached.
+    return url($path) . '?v=' . substr(hash_file('sha256', ROOT . '/' . $path), 0, 12);
+}
 function redirect(string $path): never { header('Location: ' . url($path)); exit; }
 function query(string $sql, array $params = []): PDOStatement {
     // Parameter-free statements need no separate prepare round trip to hosted MySQL.

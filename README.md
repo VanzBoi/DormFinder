@@ -136,7 +136,7 @@ Vercel has no durable disk, no MySQL and no Apache, so the app has a hosted mode
 Steps:
 
 1. Create a hosted **MySQL or MariaDB** database (Vercel's marketplace has Postgres only, and this schema is MySQL-specific). Create a dedicated user with its own password; do not use `root`.
-2. Import `database/dormfinder.sql` into it. Hosted databases usually already exist and don't allow `CREATE DATABASE`, so delete the `CREATE DATABASE` and `USE` lines near the top of the file first. If you already have a database from an earlier version, run `database/migrate-hosted.sql` instead.
+2. Import `database/dormfinder.sql` into it. Hosted databases usually already exist and don't allow `CREATE DATABASE`, so delete the `CREATE DATABASE` and `USE` lines near the top of the file first. If you already have a database from an earlier version, run `database/migrate-hosted.sql` instead, then `database/update-prices.sql` to bring the sample listings to the current ₱1,500–₱4,000 prices.
 3. **Change the demo passwords.** The accounts and `DemoPass2026!` are in this README, so anyone could sign in as the administrator. Generate a hash with `php -r "echo password_hash('your-new-password', PASSWORD_DEFAULT);"` and update the `password_hash` column for each `@dormfinder.test` user, or delete those users.
 4. In the Vercel project, set the `DB_*` variables, then deploy with the Vercel CLI from this folder. Vercel's guide for Dockerfile projects: <https://vercel.com/kb/guide/deploy-php-on-vercel-with-docker>.
 

@@ -245,7 +245,7 @@ try {
     $browse = $guest->get('/browse.php');
     $t->check($browse->has('<strong>8 places</strong>'), 'Browse shows only the 8 approved, active listings');
     $t->check(empty($browse->headers['set-cookie']), 'Browsing does not start a session for a guest');
-    $t->check($guest->get('/browse.php?max_rent=3000')->has('<strong>2 places</strong>'), 'Budget filter narrows results');
+    $t->check($guest->get('/browse.php?max_rent=3000')->has('<strong>3 places</strong>'), 'Budget filter narrows results');
     $t->check($guest->get('/browse.php?q=Juniper')->has('<strong>1 place</strong>'), 'Name search finds a single listing (and says "place")');
     $t->check($guest->get('/browse.php?min_rent=0.00')->has('<strong>8 places</strong>'), 'A minimum rent of 0.00 is accepted');
     $t->check($guest->get('/browse.php?min_rent=abc')->has('Enter a valid minimum rent.'), 'An invalid minimum rent is reported');
